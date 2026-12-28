@@ -2,6 +2,8 @@
 # SQLite.py - Ed Bartosh <bartosh@gmail.com>, <Peter.Bienstman@gmail.com>
 #
 
+from ast import literal_eval
+
 import os
 import sys
 import time
@@ -530,7 +532,7 @@ _("Putting a database on a network drive is forbidden under Windows to avoid dat
         if extra_data == "":
             obj.extra_data = {}
         else:
-            obj.extra_data = eval(extra_data)
+            obj.extra_data = literal_eval(extra_data)
 
     #
     # Tags.
@@ -1095,10 +1097,10 @@ _("Putting a database on a network drive is forbidden under Windows to avoid dat
             a_on_top_of_q, type_answer, extra_data from fact_views
             where id=?""", (id, )).fetchone()
         fact_view = FactView(sql_res[1], sql_res[0])
-        fact_view.q_fact_keys = eval(sql_res[2])
-        fact_view.a_fact_keys = eval(sql_res[3])
-        fact_view.q_fact_key_decorators = eval(sql_res[4])
-        fact_view.a_fact_key_decorators = eval(sql_res[5])
+        fact_view.q_fact_keys = literal_eval(sql_res[2])
+        fact_view.a_fact_keys = literal_eval(sql_res[3])
+        fact_view.q_fact_key_decorators = literal_eval(sql_res[4])
+        fact_view.a_fact_key_decorators = literal_eval(sql_res[5])
         fact_view.a_on_top_of_q = bool(sql_res[6])
         fact_view.type_answer = bool(sql_res[7])
         self._construct_extra_data(sql_res[8], fact_view)
@@ -1222,15 +1224,15 @@ _("Putting a database on a network drive is forbidden under Windows to avoid dat
             (id, )).fetchone()
         card_type = type(mangle(id), (parent.__class__, ),
             {"name": sql_res[0], "id": id})(self.component_manager)
-        card_type.fact_keys_and_names = eval(sql_res[1])
-        card_type.unique_fact_keys = eval(sql_res[2])
-        card_type.required_fact_keys = eval(sql_res[3])
-        card_type.keyboard_shortcuts = eval(sql_res[5])
+        card_type.fact_keys_and_names = literal_eval(sql_res[1])
+        card_type.unique_fact_keys = literal_eval(sql_res[2])
+        card_type.required_fact_keys = literal_eval(sql_res[3])
+        card_type.keyboard_shortcuts = literal_eval(sql_res[5])
         self._construct_extra_data(sql_res[6], card_type)
         if "hidden_from_UI" in card_type.extra_data:
             card_type.hidden_from_UI = card_type.extra_data["hidden_from_UI"]
         card_type.fact_views = [self.fact_view(fact_view_id,
-            is_id_internal=False) for fact_view_id in eval(sql_res[4])]
+            is_id_internal=False) for fact_view_id in literal_eval(sql_res[4])]
         return card_type
 
     def is_user_card_type(self, card_type):

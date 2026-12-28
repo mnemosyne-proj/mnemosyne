@@ -5,6 +5,8 @@
 import os
 import sys
 import shutil
+import zipfile
+from xml.sax.saxutils import escape
 
 from mnemosyne_test import MnemosyneTest
 from mnemosyne.libmnemosyne import Mnemosyne
@@ -365,6 +367,29 @@ class TestMnemosyne2Cards(MnemosyneTest):
         global last_error
         assert last_error.startswith("Missing")
         last_error = None
+
+    def test_import_rejects_code_in_extra(self):
+        # Regression test for #322: a shared .cards file must not be able
+        # to run code through a log entry's <extra> field.
+        marker = os.path.abspath("mnemosyne_poc.txt")
+        if os.path.exists(marker):
+            os.remove(marker)
+        extra = "__import__('os').system('touch %s') and {} or {}" % marker
+        cards_xml = ('<openSM2sync number_of_entries="1">'
+                     '<log type="10" o_id="evil-tag">'
+                     '<name>evil</name>'
+                     '<extra>%s</extra></log>'
+                     '</openSM2sync>' % escape(extra))
+        with zipfile.ZipFile(os.path.abspath("test.cards"), "w") as z:
+            z.writestr("cards.xml", cards_xml)
+            z.writestr("METADATA", "card_set_name:Evil\nauthor_name:A\n")
+        try:
+            self.cards_format().do_import(os.path.abspath("test.cards"))
+            raised = False
+        except (ValueError, SyntaxError):
+            raised = True
+        assert raised
+        assert not os.path.exists(marker)
 
     def teardown_method(self):
         if os.path.exists(os.path.abspath("test.cards")):

@@ -4,6 +4,8 @@
 
 # The criterion itself.
 
+from ast import literal_eval
+
 from mnemosyne.libmnemosyne.criterion import Criterion
 
 class GradesCriterion(Criterion):
@@ -23,7 +25,7 @@ class GradesCriterion(Criterion):
         return repr(self.threshold)
 
     def set_data_from_string(self, data):
-        self.threshold = eval(data)
+        self.threshold = literal_eval(data)
 
 
 # The criterion applier.

@@ -2,6 +2,8 @@
 # browse_cards_dlg.py <Peter.Bienstman@gmail.com>
 #
 
+from ast import literal_eval
+
 import sys
 import time
 import locale
@@ -213,7 +215,7 @@ class QA_Delegate(QtWidgets.QStyledItemDelegate, Component):
                 if extra_data == "":
                     card.extra_data = {}
                 else:
-                    card.extra_data = eval(extra_data)
+                    card.extra_data = literal_eval(extra_data)
                 break
 
         # Let's not add tags to speed things up, they don't affect the card
