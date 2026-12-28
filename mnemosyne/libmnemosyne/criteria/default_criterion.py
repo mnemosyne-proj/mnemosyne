@@ -2,6 +2,8 @@
 # default_criterion.py <Peter.Bienstman@gmail.com>
 #
 
+from ast import literal_eval
+
 from mnemosyne.libmnemosyne.criterion import Criterion
 
 
@@ -93,7 +95,7 @@ class DefaultCriterion(Criterion):
                      self._tag_ids_forbidden))
 
     def set_data_from_string(self, data_string):
-        data = eval(data_string)
+        data = literal_eval(data_string)
         self.deactivated_card_type_fact_view_ids = data[0]
         self._tag_ids_active = data[1]
         self._tag_ids_forbidden = data[2]
@@ -113,7 +115,7 @@ class DefaultCriterion(Criterion):
                      active_tag_ids, forbidden_tag_ids))
 
     def set_data_from_sync_string(self, data_string):
-        data = eval(data_string)
+        data = literal_eval(data_string)
         self.deactivated_card_type_fact_view_ids = data[0]
         active_tag_ids = data[1]
         forbidden_tag_ids = data[2]

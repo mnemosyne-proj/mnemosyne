@@ -4,6 +4,8 @@
 #                  Ed Bartosh <bartosh@gmail.com>
 #
 
+from ast import literal_eval
+
 import os
 import re
 import time
@@ -260,7 +262,7 @@ class SQLiteSync(object):
         # Fact views.
         active_objects["fact_view_ids"] = []
         for card_type_id in active_objects["card_type_ids"]:
-            active_objects["fact_view_ids"] += eval(self.con.execute(\
+            active_objects["fact_view_ids"] += literal_eval(self.con.execute(\
                 "select fact_view_ids from card_types where id=?",
                 (card_type_id, )).fetchone()[0])
         # Media files for active cards.
@@ -454,7 +456,7 @@ class SQLiteSync(object):
         # Create tag object.
         tag = Tag(log_entry["name"], log_entry["o_id"])
         if "extra" in log_entry:
-            tag.extra_data = eval(log_entry["extra"])
+            tag.extra_data = literal_eval(log_entry["extra"])
         # Make sure to create _id fields as well, otherwise database
         # operations or their side effects could fail.
         if log_entry["type"] != EventTypes.ADDED_TAG:
@@ -512,7 +514,7 @@ class SQLiteSync(object):
                 card.last_rep = orig_card.last_rep
                 card.modification_time = int(time.time())
                 if "extra" in log_entry:
-                    card.extra_data = eval(log_entry["extra"])
+                    card.extra_data = literal_eval(log_entry["extra"])
                 card.tags = orig_card.tags
                 for tag_id in log_entry["tags"].split(","):
                     card.tags.add(self.tag(tag_id, is_id_internal=False))
@@ -633,7 +635,7 @@ class SQLiteSync(object):
         if "sch_data" in log_entry:
             card.scheduler_data = log_entry["sch_data"]
         if "extra" in log_entry:
-            card.extra_data = eval(log_entry["extra"])
+            card.extra_data = literal_eval(log_entry["extra"])
         return card
 
     def apply_repetition(self, log_entry):
@@ -721,14 +723,14 @@ class SQLiteSync(object):
             return FactView("irrelevant", log_entry["o_id"])
         # Create fact view object.
         fact_view = FactView(log_entry["name"], log_entry["o_id"])
-        fact_view.q_fact_keys = eval(log_entry["q_fact_keys"])
-        fact_view.a_fact_keys = eval(log_entry["a_fact_keys"])
-        fact_view.q_fact_key_decorators = eval(log_entry["q_fact_key_decorators"])
-        fact_view.a_fact_key_decorators = eval(log_entry["a_fact_key_decorators"])
-        fact_view.a_on_top_of_q = bool(eval(log_entry["a_on_top_of_q"]))
-        fact_view.type_answer = bool(eval(log_entry["type_answer"]))
+        fact_view.q_fact_keys = literal_eval(log_entry["q_fact_keys"])
+        fact_view.a_fact_keys = literal_eval(log_entry["a_fact_keys"])
+        fact_view.q_fact_key_decorators = literal_eval(log_entry["q_fact_key_decorators"])
+        fact_view.a_fact_key_decorators = literal_eval(log_entry["a_fact_key_decorators"])
+        fact_view.a_on_top_of_q = bool(literal_eval(log_entry["a_on_top_of_q"]))
+        fact_view.type_answer = bool(literal_eval(log_entry["type_answer"]))
         if "extra" in log_entry:
-            fact_view.extra_data = eval(log_entry["extra"])
+            fact_view.extra_data = literal_eval(log_entry["extra"])
         return fact_view
 
     def add_card_type_from_log_entry(self, log_entry):
@@ -778,16 +780,16 @@ class SQLiteSync(object):
         card_type = CardType(self.component_manager)
         card_type.id = log_entry["o_id"]
         card_type.name = log_entry["name"]
-        card_type.fact_keys_and_names = eval(log_entry["fact_keys_and_names"])
+        card_type.fact_keys_and_names = literal_eval(log_entry["fact_keys_and_names"])
         card_type.fact_views = []
-        for fact_view_id in eval(log_entry["fact_views"]):
+        for fact_view_id in literal_eval(log_entry["fact_views"]):
             card_type.fact_views.append(self.fact_view(fact_view_id,
                 is_id_internal=False))
-        card_type.unique_fact_keys = eval(log_entry["unique_fact_keys"])
-        card_type.required_fact_keys = eval(log_entry["required_fact_keys"])
-        card_type.keyboard_shortcuts = eval(log_entry["keyboard_shortcuts"])
+        card_type.unique_fact_keys = literal_eval(log_entry["unique_fact_keys"])
+        card_type.required_fact_keys = literal_eval(log_entry["required_fact_keys"])
+        card_type.keyboard_shortcuts = literal_eval(log_entry["keyboard_shortcuts"])
         if "extra" in log_entry:
-            card_type.extra_data = eval(log_entry["extra"])
+            card_type.extra_data = literal_eval(log_entry["extra"])
         return card_type
 
     def criterion_from_log_entry(self, log_entry):
@@ -893,7 +895,7 @@ class SQLiteSync(object):
             elif event_type == EventTypes.DELETED_CRITERION:
                 self.delete_criterion(self.criterion_from_log_entry(log_entry))
             elif event_type == EventTypes.EDITED_SETTING:
-                key, value = log_entry["o_id"], eval(log_entry["value"])
+                key, value = log_entry["o_id"], literal_eval(log_entry["value"])
                 if key in self.config().keys_to_sync:
                     self.config()[key] = value
                     for card_type in self.card_types():

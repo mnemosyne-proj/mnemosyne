@@ -2,6 +2,8 @@
 # configuration.py <Peter.Bienstman@gmail.com>
 #
 
+from ast import literal_eval
+
 import os
 import re
 import sys
@@ -270,7 +272,7 @@ class Configuration(Component, dict):
             # from long integers.
             value = re_long_int.sub(lambda x : x.group()[:-1], cursor[1])
             try:
-                self[cursor[0]] = eval(value)
+                self[cursor[0]] = literal_eval(value)
             except Exception as e:
                 # This can fail if we are running headless now after running
                 # the GUI previously.
