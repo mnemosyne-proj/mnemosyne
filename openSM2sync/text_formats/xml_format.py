@@ -84,9 +84,8 @@ class XMLFormat(object):
 
         """Converts LogEntry to XML.
 
-        For efficiency reasons we require tag names and attribute values to be
-        useable without escaping them with saxutils.quoteattr, so they should
-        not contain <, >, &, ... .
+        Attribute values are escaped with saxutils.quoteattr, so values
+        such as card type names may contain <, >, &, quotes, etc.
 
         We add an newline after each entry to improve parsing throughput
         (side effect of WSGI 1.x not supporting chunked requests).
@@ -99,12 +98,12 @@ class XMLFormat(object):
         attribs, tags = "", ""
         for key, value in list(log_entry.items()):
             if key in self.keys_in_attribs:
-                attribs += " %s=\"%s\"" % (key, value)
+                attribs += " %s=%s" % (key, saxutils.quoteattr(str(value)))
             else:
                 # Anki keys can be numbers.
                 if key[0].isdigit():
                     key = "___" + key
-                tags += "<%s>%s</%s>" % (key, saxutils.escape(value), key)
+                tags += "<%s>%s</%s>" % (key, saxutils.escape(str(value)), key)
         xml = "<log%s>%s</log>\n" % (attribs, tags)
         # Strip control characters.
         xml = "".join([i for i in xml if 31 < ord(i) or ord(i) in [9, 10, 13]])
@@ -145,7 +144,7 @@ class XMLFormat(object):
                 yield log_entry
 
     def repr_message(self, message, traceback=None):
-        xml = "<openSM2sync message=\"%s\">" % (message, )
+        xml = "<openSM2sync message=%s>" % (saxutils.quoteattr(str(message)), )
         if traceback:
             xml += "<traceback>%s</traceback>" % saxutils.escape(traceback)
         xml += "</openSM2sync>\n"
